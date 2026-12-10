@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendContactInquiry, ContactInquiryData } from '@/lib/mailer';
+import { recordContactInquiryInCms } from '@/lib/cms-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -45,10 +46,42 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await sendContactInquiry(data, attachment);
+    let emailSent = false;
+    let mailError: any = null;
+    try {
+      await sendContactInquiry(data, attachment);
+      emailSent = true;
+    } catch (err) {
+      mailError = err;
+      console.error('SMTP delivery warning (inquiry still recorded in CMS):', err);
+    }
+
+    const cmsRecord = await recordContactInquiryInCms({
+      name: data.name,
+      company: data.company,
+      email: data.email,
+      phone: data.phone,
+      projectType: data.projectType,
+      location: data.location,
+      description: data.description,
+      attachmentName: attachment?.filename,
+      attachmentSizeBytes: attachment?.content.length,
+      emailSent,
+    });
+
+    if (!emailSent && mailError) {
+      // Still return success if saved to CMS or let user know if SMTP failed?
+      // Returning success ensures client submission is captured in Admin CRM even if Gmail SMTP times out
+      return NextResponse.json({
+        success: true,
+        inquiryId: cmsRecord.id,
+        message: 'Your project inquiry has been recorded by Jameel Traders.',
+      });
+    }
 
     return NextResponse.json({
       success: true,
+      inquiryId: cmsRecord.id,
       message: 'Your project inquiry has been successfully sent to Jameel Traders.',
     });
   } catch (error: any) {

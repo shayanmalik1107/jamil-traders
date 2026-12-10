@@ -5,12 +5,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Lightbulb, X, ShoppingBag } from 'lucide-react';
 import { useProjectList } from '@/context/ProjectListContext';
+import { useCms } from '@/context/CmsContext';
 
 export default function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const { totalItemsCount, setIsDrawerOpen } = useProjectList();
+  const { cms } = useCms();
+  const { settings } = cms;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,21 +28,11 @@ export default function Header() {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Line 1: HOME, PROJECTS, PRODUCTS, EXPERTISE, ABOUT
-  const line1Links = [
-    { label: 'HOME', href: '/' },
-    { label: 'PROJECTS', href: '/projects' },
-    { label: 'PRODUCTS', href: '/products' },
-    { label: 'EXPERTISE', href: '/expertise' },
-    { label: 'ABOUT', href: '/about' },
-  ];
-
-  // Line 2: INDUSTRIES, CONTACT
-  const line2Links = [
-    { label: 'INDUSTRIES', href: '/industries' },
-    // { label: 'LIGHT STUDIO', href: '/light-studio' }, // hidden for now
-    { label: 'CONTACT', href: '/contact' },
-  ];
+  const activeNavLinks = settings.navLinks.filter(
+    (l) => l.active || (l.href === '/light-studio' && settings.showLightStudioNav)
+  );
+  const line1Links = activeNavLinks.filter((l) => l.tier === 1);
+  const line2Links = activeNavLinks.filter((l) => l.tier === 2);
 
   const allNavLinks = [...line1Links, ...line2Links];
   const navLinks = allNavLinks;
@@ -122,8 +115,8 @@ export default function Header() {
                 )}
               </button>
 
-              <Link href="/contact" className="hero-talk-btn">
-                <span>START A PROJECT</span>
+              <Link href={settings.headerCtaHref || '/contact'} className="hero-talk-btn">
+                <span>{settings.headerCtaLabel || 'START A PROJECT'}</span>
                 <div className="hero-talk-btn-arrow">
                   <ArrowRight size={13} />
                 </div>

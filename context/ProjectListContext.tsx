@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product } from '@/lib/data';
+import { trackSiteEvent } from '@/context/CmsContext';
 
 export interface ProjectListItem {
   product: Product;
@@ -60,6 +61,13 @@ export function ProjectListProvider({ children }: { children: React.ReactNode })
       return [...prev, { product, quantity }];
     });
     setIsDrawerOpen(true);
+    trackSiteEvent({
+      type: 'add_to_list',
+      targetId: product.id,
+      targetName: product.name,
+      category: product.category,
+      quantity,
+    });
   };
 
   const removeItem = (productId: string) => {

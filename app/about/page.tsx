@@ -3,24 +3,26 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { COMPANY_TIMELINE } from '@/lib/data';
+import { useCms } from '@/context/CmsContext';
 
 export default function AboutPage() {
+  const { cms } = useCms();
+  const { aboutCopy, timeline } = cms;
   return (
     <main className="page-main bg-about">
       {/* 1. Page Hero */}
       <section className="page-hero">
         <div className="page-hero-container">
           <div className="hero-eyebrow">
-            <span className="hero-eyebrow-pill">COMPANY STORY</span>
-            <span>ESTABLISHED 2002</span>
+            <span className="hero-eyebrow-pill">{aboutCopy.heroEyebrowPill}</span>
+            <span>{aboutCopy.heroEyebrowText}</span>
           </div>
           <h1 className="page-title">
-            More Than What <br />
-            <span className="hero-title-italic">We Illuminate.</span>
+            {aboutCopy.heroTitleLine1} <br />
+            <span className="hero-title-italic">{aboutCopy.heroTitleItalic}</span>
           </h1>
           <p className="page-subtitle">
-            Over two decades of defining atmosphere, sculpting architectural form, and delivering optical perfection for Pakistan’s finest spaces.
+            {aboutCopy.heroSubtitle}
           </p>
         </div>
       </section>
@@ -39,8 +41,8 @@ export default function AboutPage() {
           </div>
 
           <div className="timeline-track">
-            {COMPANY_TIMELINE.map((item, index) => (
-              <div key={item.year} className="timeline-step-item">
+            {timeline.map((item) => (
+              <div key={item.id || item.year} className="timeline-step-item">
                 <div className="timeline-year-badge">{item.year}</div>
                 <div className="timeline-node-dot" />
                 <div className="timeline-content-box">
@@ -58,7 +60,7 @@ export default function AboutPage() {
         <div className="home-container">
           <div className="ceo-feature-grid">
             <div className="ceo-feature-img-wrap">
-              <img src="/ceo.png" alt="Malik Abdul Jamil" className="ceo-feature-img" />
+              <img src={aboutCopy.ceoImage} alt={aboutCopy.ceoName} className="ceo-feature-img" />
               <div className="ceo-feature-glow" />
             </div>
 
@@ -67,17 +69,13 @@ export default function AboutPage() {
                 <span className="hero-eyebrow-pill">LEADERSHIP VISION</span>
                 <span>FOUNDER & CEO</span>
               </div>
-              <h2 className="ceo-feature-heading">The Vision Behind the Light.</h2>
-              <p className="ceo-feature-p">
-                “When we established Jameel Traders in 2002, light in local architecture was often treated as an afterthought — a simple functional necessity. We set out to change that narrative.”
-              </p>
-              <p className="ceo-feature-p">
-                “Over the past 24 years, our team has partnered with leading architects, engineers, and property owners across Pakistan to demonstrate that light defines the true soul of architecture. Every fixture we select and install carries our unwavering commitment to optical excellence and aesthetic longevity.”
-              </p>
+              <h2 className="ceo-feature-heading">{aboutCopy.ceoHeading}</h2>
+              <p className="ceo-feature-p">“{aboutCopy.ceoQuote1}”</p>
+              <p className="ceo-feature-p">“{aboutCopy.ceoQuote2}”</p>
 
               <div className="ceo-author-tag">
-                <strong>Malik Abdul Jamil</strong>
-                <span>Chief Executive Officer, Jameel Traders</span>
+                <strong>{aboutCopy.ceoName}</strong>
+                <span>{aboutCopy.ceoTitle}</span>
               </div>
             </div>
           </div>
@@ -89,11 +87,11 @@ export default function AboutPage() {
         <div className="home-container">
           <div className="mission-statement-box">
             <h2 className="mission-statement-headline">
-              “We don't start with a fixture. <br />
-              <span className="hero-title-italic">We start with the space.”</span>
+              “{aboutCopy.missionHeadlineLine1} <br />
+              <span className="hero-title-italic">{aboutCopy.missionHeadlineItalic}”</span>
             </h2>
             <p className="mission-statement-desc">
-              Before choosing a single luminaire, we analyze human behavior, spatial proportions, structural materials, and natural daylight transition. The fixture is merely the instrument; atmosphere is our true deliverable.
+              {aboutCopy.missionDescription}
             </p>
           </div>
         </div>

@@ -4,11 +4,14 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, X, CheckCircle2, Play } from 'lucide-react';
-import { PROJECTS, Project, getYoutubeEmbedUrl } from '@/lib/data';
+import { Project, getYoutubeEmbedUrl } from '@/lib/data';
 import ProjectCard from '@/components/ProjectCard';
+import { useCms, trackSiteEvent } from '@/context/CmsContext';
 
 function ProjectsPageContent() {
   const searchParams = useSearchParams();
+  const { cms } = useCms();
+  const portfolioProjects = cms.projects;
   const [activeFilter, setActiveFilter] = useState<string>('ALL');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
@@ -22,12 +25,12 @@ function ProjectsPageContent() {
     }
     const projId = searchParams.get('id') || searchParams.get('project');
     if (projId) {
-      const match = PROJECTS.find((p) => p.id.toLowerCase() === projId.toLowerCase());
+      const match = portfolioProjects.find((p) => p.id.toLowerCase() === projId.toLowerCase());
       if (match) {
         setSelectedProject(match);
       }
     }
-  }, [searchParams]);
+  }, [searchParams, portfolioProjects]);
 
   const filters = [
     { label: 'ALL', value: 'ALL' },
@@ -41,8 +44,8 @@ function ProjectsPageContent() {
   ];
 
   const filteredProjects = activeFilter === 'ALL'
-    ? PROJECTS
-    : PROJECTS.filter((p) => p.categorySlug === activeFilter.toLowerCase());
+    ? portfolioProjects
+    : portfolioProjects.filter((p) => p.categorySlug === activeFilter.toLowerCase());
 
   return (
     <main className="page-main bg-projects">
@@ -89,7 +92,15 @@ function ProjectsPageContent() {
               <ProjectCard
                 key={project.id}
                 project={project}
-                onClick={setSelectedProject}
+                onClick={(proj) => {
+                  setSelectedProject(proj);
+                  trackSiteEvent({
+                    type: 'project_view',
+                    targetId: proj.id,
+                    targetName: proj.title,
+                    category: proj.category,
+                  });
+                }}
               />
             ))}
           </div>

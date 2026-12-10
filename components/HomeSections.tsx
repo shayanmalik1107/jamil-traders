@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Sparkles, X, CheckCircle2, ArrowUpRight, Play } from 'lucide-react';
-import { PROJECTS, EXPERTISE_AREAS, Project, getYoutubeEmbedUrl } from '@/lib/data';
+import { Project, getYoutubeEmbedUrl } from '@/lib/data';
 import ProjectCard from '@/components/ProjectCard';
+import { useCms, trackSiteEvent } from '@/context/CmsContext';
 
 const CLIENT_LOGOS = [
   { src: '/hdlogo/l1.png', alt: 'Client Partner 1' },
@@ -38,13 +39,17 @@ const CLIENT_LOGOS = [
 ];
 
 export default function HomeSections() {
+  const { cms } = useCms();
   const [activeProjectCategory, setActiveProjectCategory] = useState<string>('ALL');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
   const [isPlayingHeroVideo, setIsPlayingHeroVideo] = useState<boolean>(false);
   const [modalHeroImage, setModalHeroImage] = useState<string | null>(null);
   const [certIndex, setCertIndex] = useState(0);
-  const CERTS = ['/cert1.png', '/cert2.png', '/cert3.png'];
+  const CERTS = cms.certificates.length > 0
+    ? cms.certificates.map((c) => c.image)
+    : ['/cert1.png', '/cert2.png', '/cert3.png'];
+  const activePartnerLogos = cms.partnerLogos.length > 0 ? cms.partnerLogos : CLIENT_LOGOS;
 
   // Clients carousel state
   const [logoIndex, setLogoIndex] = useState(0);
@@ -93,7 +98,7 @@ export default function HomeSections() {
     };
   }, [selectedProject]);
 
-  const totalPages = Math.ceil(CLIENT_LOGOS.length / logosPerPage);
+  const totalPages = Math.max(1, Math.ceil(activePartnerLogos.length / logosPerPage));
   const clampedIndex = Math.min(logoIndex, totalPages - 1);
 
   const goToPage = useCallback((page: number) => {
@@ -110,8 +115,8 @@ export default function HomeSections() {
   };
 
   const filteredProjects = activeProjectCategory === 'ALL'
-    ? PROJECTS
-    : PROJECTS.filter((p) => p.categorySlug === activeProjectCategory.toLowerCase());
+    ? cms.projects
+    : cms.projects.filter((p) => p.categorySlug === activeProjectCategory.toLowerCase());
 
   const HOME_LIMIT = activeProjectCategory === 'ALL' ? 6 : 4;
   const displayedProjects = filteredProjects.slice(0, HOME_LIMIT);
@@ -160,7 +165,7 @@ export default function HomeSections() {
             >
               {Array.from({ length: totalPages }).map((_, pageIdx) => (
                 <div key={pageIdx} className="clients-carousel-page">
-                  {CLIENT_LOGOS.slice(pageIdx * logosPerPage, pageIdx * logosPerPage + logosPerPage).map((logo, logoIdx) => (
+                  {activePartnerLogos.slice(pageIdx * logosPerPage, pageIdx * logosPerPage + logosPerPage).map((logo, logoIdx) => (
                     <div key={`${pageIdx}-${logoIdx}`} className="client-logo-item">
                       <img src={logo.src} alt={logo.alt} className="client-logo-img" />
                     </div>
@@ -238,7 +243,15 @@ export default function HomeSections() {
               <ProjectCard
                 key={project.id}
                 project={project}
-                onClick={setSelectedProject}
+                onClick={(proj) => {
+                  setSelectedProject(proj);
+                  trackSiteEvent({
+                    type: 'project_view',
+                    targetId: proj.id,
+                    targetName: proj.title,
+                    category: proj.category,
+                  });
+                }}
               />
             ))}
           </div>
@@ -349,7 +362,7 @@ export default function HomeSections() {
           </div>
 
           <div className="expertise-line-cards-stack">
-            {EXPERTISE_AREAS.slice(0, 5).map((exp) => (
+            {cms.expertiseAreas.filter((e) => e.showOnHome !== false).slice(0, 5).map((exp) => (
               <Link key={exp.id} href="/expertise" className="expertise-line-card">
                 <div className="expertise-line-card-left">
                   <div className="expertise-line-num">{exp.number}</div>
@@ -403,47 +416,25 @@ export default function HomeSections() {
           </div>
 
           <div className="spotlight-collections-grid">
-            {/* Collection 1 */}
-            <div className="spotlight-card">
-              <div className="spotlight-card-bg" style={{ backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.35) 100%), url(https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80)` }} />
-              <div className="spotlight-card-content">
-                <span className="spotlight-cat-tag">COLLECTION 01</span>
-                <h3 className="spotlight-title">ARCHITECTURAL LIGHTING</h3>
-                <p className="spotlight-desc">Precision optical downlights, anti-glare spots, and wall washers.</p>
-                <Link href="/products?category=architectural" className="spotlight-btn">
-                  <span>VIEW COLLECTION</span>
-                  <ArrowRight size={14} />
-                </Link>
+            {cms.spotlightCollections.map((col) => (
+              <div key={col.id} className="spotlight-card">
+                <div
+                  className="spotlight-card-bg"
+                  style={{
+                    backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.35) 100%), url(${col.image})`,
+                  }}
+                />
+                <div className="spotlight-card-content">
+                  <span className="spotlight-cat-tag">{col.tag}</span>
+                  <h3 className="spotlight-title">{col.title}</h3>
+                  <p className="spotlight-desc">{col.description}</p>
+                  <Link href={col.href} className="spotlight-btn">
+                    <span>VIEW COLLECTION</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
               </div>
-            </div>
-
-            {/* Collection 2 */}
-            <div className="spotlight-card">
-              <div className="spotlight-card-bg" style={{ backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.35) 100%), url(https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=800&q=80)` }} />
-              <div className="spotlight-card-content">
-                <span className="spotlight-cat-tag">COLLECTION 02</span>
-                <h3 className="spotlight-title">INTERIOR LIGHTING</h3>
-                <p className="spotlight-desc">Low-voltage 48V magnetic tracks, linear coves & luxury pendants.</p>
-                <Link href="/products?category=interior" className="spotlight-btn">
-                  <span>VIEW COLLECTION</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Collection 3 */}
-            <div className="spotlight-card">
-              <div className="spotlight-card-bg" style={{ backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.35) 100%), url(https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=800&q=80)` }} />
-              <div className="spotlight-card-content">
-                <span className="spotlight-cat-tag">COLLECTION 03</span>
-                <h3 className="spotlight-title">OUTDOOR LIGHTING</h3>
-                <p className="spotlight-desc">IP67 exterior facade grazers, path bollards & underwater projectors.</p>
-                <Link href="/products?category=exterior" className="spotlight-btn">
-                  <span>VIEW COLLECTION</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
 
           <div className="home-section-cta-wrap" style={{ marginTop: '3.5rem' }}>
@@ -461,20 +452,15 @@ export default function HomeSections() {
       <section className="home-section home-section-numbers">
         <div className="home-container">
           <div className="numbers-bar-grid">
-            <div className="number-stat-card">
-              <span className="stat-big-val">20+ YEARS</span>
-              <span className="stat-big-lbl">Lighting expertise since 2002</span>
-            </div>
-            <div className="number-divider" />
-            <div className="number-stat-card">
-              <span className="stat-big-val">MULTIPLE CITIES</span>
-              <span className="stat-big-lbl">Projects across Pakistan</span>
-            </div>
-            <div className="number-divider" />
-            <div className="number-stat-card">
-              <span className="stat-big-val">MULTIPLE SECTORS</span>
-              <span className="stat-big-lbl">From residences to institutions</span>
-            </div>
+            {cms.statNumbers.map((stat, idx) => (
+              <React.Fragment key={stat.id}>
+                {idx > 0 && <div className="number-divider" />}
+                <div className="number-stat-card">
+                  <span className="stat-big-val">{stat.value}</span>
+                  <span className="stat-big-lbl">{stat.label}</span>
+                </div>
+              </React.Fragment>
+            ))}
           </div>
         </div>
       </section>

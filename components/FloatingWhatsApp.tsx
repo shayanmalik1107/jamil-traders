@@ -2,9 +2,17 @@
 
 import React from 'react';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
+import { useCms, trackSiteEvent } from '@/context/CmsContext';
 
 export default function FloatingWhatsApp() {
-  const whatsappUrl = 'https://wa.me/923334207691?text=Hello%20Jameel%20Traders,%20I%20would%20like%20to%20inquire%20about%20your%20lighting%20products.';
+  const { cms } = useCms();
+  const { settings } = cms;
+
+  if (!settings.showFloatingWhatsapp) return null;
+
+  const whatsappUrl = `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(
+    settings.whatsappDefaultMessage
+  )}`;
 
   return (
     <aside aria-label="WhatsApp quick chat" className="floating-whatsapp-wrapper">
@@ -15,6 +23,12 @@ export default function FloatingWhatsApp() {
         className="floating-whatsapp-btn"
         aria-label="Chat with Jameel Traders on WhatsApp"
         title="Chat with Jameel Traders on WhatsApp"
+        onClick={() =>
+          trackSiteEvent({
+            type: 'whatsapp_click',
+            targetName: `Floating WhatsApp (${settings.phone})`,
+          })
+        }
       >
         <span className="floating-whatsapp-pulse" aria-hidden="true" />
         <WhatsAppIcon size={30} color="#ffffff" />

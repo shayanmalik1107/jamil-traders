@@ -4,8 +4,9 @@ import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, ShoppingBag, X, CheckCircle2, SlidersHorizontal, Play, Sparkles } from 'lucide-react';
-import { PRODUCTS, Product } from '@/lib/data';
+import { Product } from '@/lib/data';
 import { useProjectList } from '@/context/ProjectListContext';
+import { useCms, trackSiteEvent } from '@/context/CmsContext';
 
 function ProductVideoPlayer({
   src,
@@ -147,6 +148,8 @@ function ProductCatalogueContent() {
   const [activeModalImg, setActiveModalImg] = useState<string | null>(null);
 
   const { addItem, items, setIsDrawerOpen } = useProjectList();
+  const { cms } = useCms();
+  const catalogueProducts = cms.products;
 
   useEffect(() => {
     const cat = searchParams.get('category');
@@ -155,12 +158,12 @@ function ProductCatalogueContent() {
     }
     const prodId = searchParams.get('id') || searchParams.get('product');
     if (prodId) {
-      const match = PRODUCTS.find((p) => p.id.toLowerCase() === prodId.toLowerCase());
+      const match = catalogueProducts.find((p) => p.id.toLowerCase() === prodId.toLowerCase());
       if (match) {
         setSelectedProduct(match);
       }
     }
-  }, [searchParams]);
+  }, [searchParams, catalogueProducts]);
 
   const categories = [
     { label: 'ALL CATEGORIES', value: 'ALL' },
@@ -180,7 +183,7 @@ function ProductCatalogueContent() {
   ];
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return catalogueProducts.filter((p) => {
       const matchCat =
         selectedCategory === 'ALL' ||
         p.categorySlug === selectedCategory.toLowerCase() ||
@@ -190,7 +193,7 @@ function ProductCatalogueContent() {
       const matchEnv = selectedEnv === 'ALL' || p.environment === selectedEnv || p.environment === 'Indoor / Outdoor';
       return matchCat && matchEnv;
     });
-  }, [selectedCategory, selectedEnv]);
+  }, [catalogueProducts, selectedCategory, selectedEnv]);
 
   const isProductInList = (productId: string) => {
     return items.some((item) => item.product.id === productId);
@@ -249,6 +252,12 @@ function ProductCatalogueContent() {
               const handleOpen = () => {
                 setSelectedProduct(product);
                 setActiveModalImg(null);
+                trackSiteEvent({
+                  type: 'product_view',
+                  targetId: product.id,
+                  targetName: product.name,
+                  category: product.category,
+                });
               };
               return (
                 <div key={product.id} className="product-card">

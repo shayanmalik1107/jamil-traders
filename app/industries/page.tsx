@@ -3,9 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Building, ShieldCheck } from 'lucide-react';
-import { INDUSTRIES } from '@/lib/data';
+import { useCms } from '@/context/CmsContext';
 
 export default function IndustriesPage() {
+  const { cms } = useCms();
   return (
     <main className="page-main bg-industries">
       {/* Hero */}
@@ -29,7 +30,7 @@ export default function IndustriesPage() {
       <section className="industries-cards-section">
         <div className="home-container">
           <div className="industries-stack">
-            {INDUSTRIES.map((industry, i) => (
+            {cms.industries.map((industry, i) => (
               <div key={industry.id} className="industry-card">
                 <div className="industry-card-img-wrap">
                   <img src={industry.image} alt={industry.title} className="industry-card-img" />

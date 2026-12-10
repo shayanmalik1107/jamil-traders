@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { ArrowRight, ArrowDown, ChevronLeft, ChevronRight, X, Sparkles, Building2, ShieldCheck, Award, CheckCircle2, Quote } from 'lucide-react';
 import Lenis from 'lenis';
+import { useCms } from '@/context/CmsContext';
 
 interface BannerItem {
   id: number;
@@ -50,6 +51,9 @@ const BANNERS: BannerItem[] = [
 ];
 
 export default function FramePlayer() {
+  const { cms } = useCms();
+  const activeBanners = cms.heroBanners?.length ? cms.heroBanners : BANNERS;
+  const heroCopy = cms.heroCopy;
   const [mounted, setMounted] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [loaderProgress, setLoaderProgress] = useState<number>(0);
@@ -208,23 +212,26 @@ export default function FramePlayer() {
   useEffect(() => {
     if (!isLoaded) return;
     const timer = setInterval(() => {
-      setCurrentBannerIndex((prev) => (prev + 1) % BANNERS.length);
+      setCurrentBannerIndex((prev) => (prev + 1) % activeBanners.length);
     }, 5500);
 
     return () => clearInterval(timer);
-  }, [isLoaded, currentBannerIndex]);
+  }, [isLoaded, currentBannerIndex, activeBanners.length]);
 
   const handleNextBanner = useCallback(() => {
-    setCurrentBannerIndex((prev) => (prev + 1) % BANNERS.length);
-  }, []);
+    setCurrentBannerIndex((prev) => (prev + 1) % activeBanners.length);
+  }, [activeBanners.length]);
 
   const handlePrevBanner = useCallback(() => {
-    setCurrentBannerIndex((prev) => (prev - 1 + BANNERS.length) % BANNERS.length);
-  }, []);
+    setCurrentBannerIndex((prev) => (prev - 1 + activeBanners.length) % activeBanners.length);
+  }, [activeBanners.length]);
 
   const handleSelectBanner = useCallback((idx: number) => {
     setCurrentBannerIndex(idx);
   }, []);
+
+  const safeBannerIdx = currentBannerIndex % activeBanners.length;
+  const currentBanner = activeBanners[safeBannerIdx] || activeBanners[0];
 
   const SLICE_COUNT = 12; // 12 vertical slices for loading screen curtain
 
@@ -234,10 +241,10 @@ export default function FramePlayer() {
       <section className="hero-section">
         {/* Full Hero Background Image Carousel */}
         <div className="hero-banners-ambient" aria-hidden="true">
-          {BANNERS.map((banner, index) => (
+          {activeBanners.map((banner, index) => (
             <div
               key={banner.id}
-              className={`hero-ambient-slide ${index === currentBannerIndex ? 'active' : ''}`}
+              className={`hero-ambient-slide ${index === safeBannerIdx ? 'active' : ''}`}
             >
               <img
                 src={(!isMobile && banner.desktopSrc) ? banner.desktopSrc : banner.src}
@@ -327,24 +334,24 @@ export default function FramePlayer() {
           <main className="hero-body">
             <div className="hero-body-left">
               <div className="hero-eyebrow">
-                <span className="hero-eyebrow-pill">EST. 2002</span>
-                <span>BESPOKE LIGHTING</span>
+                <span className="hero-eyebrow-pill">{heroCopy.eyebrowPill}</span>
+                <span>{heroCopy.eyebrowLeft}</span>
                 <span>•</span>
-                <span>ARCHITECTURAL LUMINAIRES</span>
+                <span>{heroCopy.eyebrowRight}</span>
               </div>
 
               <h1 className="hero-title">
-                Light That<br />
-                <span className="hero-title-italic">Transforms.</span>
+                {heroCopy.headlineLine1}<br />
+                <span className="hero-title-italic">{heroCopy.headlineItalic}</span>
               </h1>
 
               <p className="hero-description">
-                We engineer bespoke lighting systems that blend optics, beauty and purpose — bringing spaces to life.
+                {heroCopy.description}
               </p>
 
               <div className="hero-cta-group">
-                <a href="#projects" className="hero-cta-btn">
-                  <span>EXPLORE LUMINAIRES</span>
+                <a href={heroCopy.ctaHref || '#projects'} className="hero-cta-btn">
+                  <span>{heroCopy.ctaLabel}</span>
                   <div className="hero-cta-arrow">
                     <ArrowRight size={15} />
                   </div>
@@ -359,23 +366,23 @@ export default function FramePlayer() {
                 <div className="banner-control-header">
                   <div className="banner-control-badge">
                     <span className="banner-badge-dot" />
-                    <span>SCENE 0{currentBannerIndex + 1} / 0{BANNERS.length}</span>
+                    <span>SCENE 0{safeBannerIdx + 1} / 0{activeBanners.length}</span>
                   </div>
-                  <span className="banner-control-tag">{BANNERS[currentBannerIndex].tag}</span>
+                  <span className="banner-control-tag">{currentBanner.tag}</span>
                 </div>
 
                 <div className="banner-control-info">
-                  <h3 className="banner-control-title">{BANNERS[currentBannerIndex].title}</h3>
-                  <p className="banner-control-sub">{BANNERS[currentBannerIndex].subtitle}</p>
+                  <h3 className="banner-control-title">{currentBanner.title}</h3>
+                  <p className="banner-control-sub">{currentBanner.subtitle}</p>
                 </div>
 
-                {/* Progress Indicators for all 4 banners */}
+                {/* Progress Indicators for all banners */}
                 <div className="banner-pills-row">
-                  {BANNERS.map((banner, idx) => (
+                  {activeBanners.map((banner, idx) => (
                     <button
                       key={banner.id}
                       type="button"
-                      className={`banner-pill-btn ${idx === currentBannerIndex ? 'active' : ''}`}
+                      className={`banner-pill-btn ${idx === safeBannerIdx ? 'active' : ''}`}
                       onClick={() => handleSelectBanner(idx)}
                       aria-label={`Switch to banner ${idx + 1}: ${banner.title}`}
                     >

@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { ProjectListProvider } from '@/context/ProjectListContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import ProjectListDrawer from '@/components/ProjectListDrawer';
-import FloatingWhatsApp from '@/components/FloatingWhatsApp';
+import { CmsProvider } from '@/context/CmsContext';
+import SiteChrome from '@/components/SiteChrome';
 
 export const metadata: Metadata = {
   title: 'Jameel Traders — Spaces That Inspire | Architectural Lighting & Illumination',
@@ -39,13 +37,11 @@ export default function RootLayout({
         <link rel="preload" as="image" href="/hdlogo/bannerop4.webp?v=3" type="image/webp" />
       </head>
       <body suppressHydrationWarning>
-        <ProjectListProvider>
-          <Header />
-          {children}
-          <ProjectListDrawer />
-          <Footer />
-          <FloatingWhatsApp />
-        </ProjectListProvider>
+        <CmsProvider>
+          <ProjectListProvider>
+            <SiteChrome>{children}</SiteChrome>
+          </ProjectListProvider>
+        </CmsProvider>
       </body>
     </html>
   );

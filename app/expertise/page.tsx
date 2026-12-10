@@ -3,9 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Shield, Home, ShoppingBag, Building, Trees, Zap, FileText, Cross } from 'lucide-react';
-import { EXPERTISE_AREAS } from '@/lib/data';
+import { useCms } from '@/context/CmsContext';
 
 export default function ExpertisePage() {
+  const { cms } = useCms();
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'Home': return <Home size={28} style={{ color: 'var(--gold-accent)' }} />;
@@ -43,7 +44,7 @@ export default function ExpertisePage() {
       <section className="expertise-deep-dive-section">
         <div className="home-container">
           <div className="expertise-cards-stack">
-            {EXPERTISE_AREAS.map((area) => (
+            {cms.expertiseAreas.map((area) => (
               <div
                 key={area.id}
                 id={area.id.replace('exp-', '')}

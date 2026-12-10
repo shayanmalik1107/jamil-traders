@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendQuoteRequest, QuoteRequestData } from '@/lib/mailer';
+import { recordQuoteRequestInCms } from '@/lib/cms-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,10 +24,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await sendQuoteRequest(data);
+    let emailSent = false;
+    try {
+      await sendQuoteRequest(data);
+      emailSent = true;
+    } catch (err) {
+      console.error('SMTP delivery warning (quote still recorded in CMS):', err);
+    }
+
+    const quoteRecord = await recordQuoteRequestInCms({
+      name: data.name,
+      company: data.company,
+      email: data.email,
+      phone: data.phone,
+      projectLocation: data.projectLocation,
+      projectNotes: data.projectNotes,
+      items: data.items,
+      emailSent,
+    });
 
     return NextResponse.json({
       success: true,
+      quoteId: quoteRecord.id,
       message: 'Your project specification quote request has been sent to Jameel Traders.',
     });
   } catch (error: any) {
