@@ -7,6 +7,7 @@ import {
   Copy,
   Trash2,
   Eye,
+  EyeOff,
   X,
   Check,
   Download,
@@ -437,6 +438,8 @@ export function SettingsAndSystemModule({
     currentPassword: '',
     newPassword: '',
   });
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
 
   const handleSaveSettings = async () => {
     setSaving(true);
@@ -934,24 +937,68 @@ export function SettingsAndSystemModule({
             </div>
             <div className="adm-field">
               <label className="adm-label">Current Password *</label>
-              <input
-                type="password"
-                required
-                className="adm-input"
-                value={pwdForm.currentPassword}
-                onChange={(e) => setPwdForm({ ...pwdForm, currentPassword: e.target.value })}
-              />
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <input
+                  type={showCurrentPwd ? 'text' : 'password'}
+                  required
+                  className="adm-input"
+                  style={{ paddingRight: 40 }}
+                  value={pwdForm.currentPassword}
+                  onChange={(e) => setPwdForm({ ...pwdForm, currentPassword: e.target.value })}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPwd((p) => !p)}
+                  aria-label={showCurrentPwd ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 8,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 0,
+                    padding: 4,
+                    cursor: 'pointer',
+                    color: '#64748b',
+                    display: 'inline-flex',
+                  }}
+                >
+                  {showCurrentPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
             <div className="adm-field">
               <label className="adm-label">New Password (min 6 characters) *</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                className="adm-input"
-                value={pwdForm.newPassword}
-                onChange={(e) => setPwdForm({ ...pwdForm, newPassword: e.target.value })}
-              />
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <input
+                  type={showNewPwd ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  className="adm-input"
+                  style={{ paddingRight: 40 }}
+                  value={pwdForm.newPassword}
+                  onChange={(e) => setPwdForm({ ...pwdForm, newPassword: e.target.value })}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPwd((p) => !p)}
+                  aria-label={showNewPwd ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 8,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 0,
+                    padding: 4,
+                    cursor: 'pointer',
+                    color: '#64748b',
+                    display: 'inline-flex',
+                  }}
+                >
+                  {showNewPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
             <div>
               <button type="submit" className="adm-btn adm-btn-primary" disabled={saving}>

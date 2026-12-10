@@ -25,7 +25,7 @@ import { FIREBASE_CONFIG, rtdbGet, rtdbSet } from '@/lib/firebase-config';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const DB_PATH = path.join(DATA_DIR, 'cms-db.json');
-const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'jt-architectural-cms-secret-2026-solid';
+const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'jt-architectural-cms-secret-2026-v2';
 const RTDB_CMS_NODE = 'jamil_traders_cms';
 export const MEDIA_COLLECTION = 'jamil_traders_media';
 
@@ -447,17 +447,10 @@ export function buildDefaultDatabase(): CmsDatabase {
       {
         id: 'usr-1',
         name: 'Malik Abdul Jamil',
-        email: 'admin@jameeltraders.com',
+        email: 'jamiltraders1972@gmail.com',
         role: 'Super Admin',
-        passwordHash: hashPassword('admin123'),
+        passwordHash: hashPassword('professional789'),
         lastLoginAt: nowIso,
-      },
-      {
-        id: 'usr-2',
-        name: 'Engr. Haris Jamil',
-        email: 'haris@jameeltraders.com',
-        role: 'Sales Engineer',
-        passwordHash: hashPassword('haris2026'),
       },
     ],
   };

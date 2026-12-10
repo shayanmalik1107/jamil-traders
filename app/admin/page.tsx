@@ -19,6 +19,8 @@ import {
   Lock,
   CheckCircle2,
   AlertCircle,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { CmsDatabase } from '@/lib/cms-types';
 import { OverviewDashboard, DeepAnalyticsCenter } from '@/components/admin/OverviewAnalyticsTabs';
@@ -68,8 +70,9 @@ export default function AdminPanelPage() {
   const [refreshing, setRefreshing] = useState(false);
 
   // Login form state
-  const [loginEmail, setLoginEmail] = useState('admin@jameeltraders.com');
-  const [loginPassword, setLoginPassword] = useState('admin123');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
@@ -246,6 +249,8 @@ export default function AdminPanelPage() {
                 <input
                   type="email"
                   required
+                  autoComplete="username"
+                  placeholder="Enter admin email"
                   className="adm-input"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
@@ -254,13 +259,40 @@ export default function AdminPanelPage() {
 
               <div className="adm-field" style={{ marginBottom: 18 }}>
                 <label className="adm-label">Password</label>
-                <input
-                  type="password"
-                  required
-                  className="adm-input"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                />
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    placeholder="Enter password"
+                    className="adm-input"
+                    style={{ paddingRight: 40 }}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    style={{
+                      position: 'absolute',
+                      right: 8,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'transparent',
+                      border: 0,
+                      padding: 4,
+                      cursor: 'pointer',
+                      color: '#64748b',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
               <button
@@ -273,15 +305,7 @@ export default function AdminPanelPage() {
                 <span>{loginLoading ? 'Authenticating...' : 'Sign In to Admin Panel'}</span>
               </button>
 
-              <div className="adm-login-hint">
-                <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: 3 }}>
-                  Default Super Admin Access
-                </div>
-                <div>Email: <code>admin@jameeltraders.com</code></div>
-                <div>Password: <code>admin123</code> (changeable in Security Settings)</div>
-              </div>
-
-              <div style={{ marginTop: 14, textAlign: 'center' }}>
+              <div style={{ marginTop: 16, textAlign: 'center' }}>
                 <a href="/" style={{ fontSize: 12.5, color: '#475569', fontWeight: 600, textDecoration: 'none' }}>
                   ← Return to Public Website
                 </a>
